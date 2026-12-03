@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Xarajat — Shaxsiy Moliya</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">💎</span>
+        <div>
+          <h1 class="brand-title">Xarajat</h1>
+          <p class="brand-sub" id="userLabel">Yuklanmoqda...</p>
+        </div>
+      </div>
+      <div class="month-nav">
+        <button class="icon-btn" id="prevMonthBtn" aria-label="Oldingi oy">‹</button>
+        <span class="month-label" id="monthLabel">...</span>
+        <button class="icon-btn" id="nextMonthBtn" aria-label="Keyingi oy">›</button>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="hero-caption">Oylik qoldiq</span>
+          <div class="hero-balance" id="balanceValue">0 so'm</div>
+        </div>
+        <button class="pill-btn" id="exportBtn" title="CSV yuklab olish">📥 CSV</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-box income">
+          <span class="stat-label">💵 Daromad</span>
+          <strong class="stat-value" id="incomeValue">+0 so'm</strong>
+        </div>
+        <div class="stat-box expense">
+          <span class="stat-label">💸 Xarajat</span>
+          <strong class="stat-value" id="expenseValue">-0 so'm</strong>
+        </div>
+      </div>
+
+      <div class="budget-block" id="budgetBlock">
+        <div class="budget-head">
+          <span id="budgetText">🎯 Oylik byudjet belgilanmagan</span>
+          <button class="link-btn" id="editBudgetBtn">Sozlash</button>
+        </div>
+        <div class="progress-track" id="budgetTrack" hidden>
+          <div class="progress-fill" id="budgetFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-add-card">
+      <form id="quickAddForm" class="quick-form">
+        <input
+          type="text"
+          id="quickInput"
+          placeholder='Masalan: "Tushlik 35000" yoki "+5000000 oylik"'
+          autocomplete="off"
+        />
+        <button type="submit" class="primary-btn" title="Qo'shish">+</button>
+      </form>
+      <div class="quick-footer">
+        <span class="hint-text">Matn yozing — toifa avtomatik tanlanadi</span>
+        <button type="button" class="link-btn" id="openManualBtn">+ Qo'lda tanlash</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="analytics">📊 Tahlil</button>
+      <button class="tab-btn" data-tab="transactions">🧾 Amallar <span class="badge" id="txCountBadge">0</span></button>
+    </nav>
+
+    <main>
+      <section id="analyticsTab" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2>Toifalar bo'yicha xarajat</h2>
+            <span class="muted" id="expenseCountLabel">0 ta</span>
+          </div>
+          <div class="donut-layout" id="donutContainer">
+            <div class="donut-wrap" id="donutSvgWrap"></div>
+            <div class="donut-legend" id="categoryBreakdownList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Kunlik xarajatlar dinamikasi</h2>
+            <span class="muted">so'm</span>
+          </div>
+          <div id="dailyChartWrap" class="daily-chart-wrap"></div>
+        </div>
+      </section>
+
+      <section id="transactionsTab" class="tab-panel">
+        <div class="filters-bar">
+          <div class="chips">
+            <button class="chip active" data-filter="all">Hammasi</button>
+            <button class="chip" data-filter="expense">Xarajatlar</button>
+            <button class="chip" data-filter="income">Daromadlar</button>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="Qidirish..." />
+        </div>
+        <div id="activeCategoryFilter" class="active-cat-banner" hidden>
+          <span>Toifa: <strong id="activeCatName"></strong></span>
+          <button class="link-btn" id="clearCatFilterBtn">Tozalash</button>
+        </div>
+        <div id="transactionsList" class="tx-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Transaction -->
+  <div class="modal-backdrop" id="txModal" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="txModalTitle">Yangi amal</h3>
+        <button class="icon-btn" id="closeTxModal">✕</button>
+      </div>
+      <form id="txForm" class="modal-form">
+        <div class="type-toggle">
+          <button type="button" class="type-btn active" data-type="expense">💸 Xarajat</button>
+          <button type="button" class="type-btn" data-type="income">💵 Daromad</button>
+        </div>
+        <label class="field">
+          <span>Summa (so'm)</span>
+          <input type="number" id="txAmount" min="1" step="1" required placeholder="35000" />
+        </label>
+        <label class="field">
+          <span>Izoh</span>
+          <input type="text" id="txDescription" required placeholder="Tushlik, taksi, oylik..." />
+        </label>
+        <div class="field">
+          <span>Toifa</span>
+          <div id="txCategoryGrid" class="cat-grid"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" id="deleteTxBtn" hidden>🗑 O'chirish</button>
+          <button type="submit" class="primary-btn full">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Budget -->
+  <div class="modal-backdrop" id="budgetModal" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🎯 Oylik byudjet limiti</h3>
+        <button class="icon-btn" id="closeBudgetModal">✕</button>
+      </div>
+      <form id="budgetForm" class="modal-form">
+        <label class="field">
+          <span>Oylik limit (so'm) — o'chirish uchun 0 kiriting</span>
+          <input type="number" id="budgetInput" min="0" step="1000" placeholder="3000000" />
+        </label>
+        <button type="submit" class="primary-btn full">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

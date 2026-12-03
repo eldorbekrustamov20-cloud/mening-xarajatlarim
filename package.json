@@ -1,0 +1,21 @@
+{
+  "name": "xarajat-bot",
+  "version": "1.0.0",
+  "description": "Shaxsiy moliya va xarajatlarni hisoblovchi Telegram bot va Mini App",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "grammy": "^1.35.0",
+    "pg": "^8.23.1"
+  }
+}
